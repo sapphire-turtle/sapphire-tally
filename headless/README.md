@@ -21,8 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/sapphire-turtle/sapphire-tally/main
 ```
 
 This installs `sapphire-tally` into `~/.local/bin`, after checking the download's SHA-256
-and signature. `sapphire-bridge`, which it syncs through, is installed with
-[sapphire-framework's script](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install).
+and signature.
 
 ### From crates.io
 
