@@ -284,7 +284,7 @@ mod tests {
         }
     }
 
-    /// The tally's eleven, the framework's read-only seven, and none of the
+    /// The tally's eleven, the framework's read-only six, and none of the
     /// framework's raw file writes.
     #[test]
     fn the_tally_serves_its_tools_and_the_frameworks_read_only_ones() {
@@ -308,7 +308,7 @@ mod tests {
                 || n == "workspace_delete_file"),
             "raw writes would bypass the tally's checks: {names:?}"
         );
-        assert_eq!(names.len(), 11 + 7, "{names:?}");
+        assert_eq!(names.len(), 11 + 6, "{names:?}");
     }
 
     /// A read-only API key may call only the tools marked `readOnlyHint`, so
@@ -332,7 +332,6 @@ mod tests {
             "workspace_search",
             "workspace_read_file",
             "workspace_list_dir",
-            "workgroup_show",
             "device_list",
         ];
         expected.sort();
