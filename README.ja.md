@@ -8,7 +8,7 @@ sapphire-framework上に構築された、GitHub草風ヒートマップ付き�
 
 > **任意のMCPクライアントから使えます。** AIとの連携は汎用的なMCPサーバーとして実装しているため、名前が同じ[sapphire-agent](https://github.com/sapphire-turtle/sapphire-agent)専用ではありません。MCPクライアント機能を持つAIハーネス（Claude Code、Claude Desktopなど）であれば何でも連携できます。
 
-**開発中です。** 1つのコマンド `sapphire-tally` がアプリサーバーを動かし、frameworkの動詞（`workspace`・`api-key`・`config`・`mcp` など）も備えます。ワークグループ・デバイス・埋め込みは `sapphire-bridge` のコマンドです。
+**開発中です。** 1つのコマンド `sapphire-tally` がアプリサーバーを動かし、frameworkの動詞（`workspace`・`device`・`api-key`・`config`・`mcp` など）も備えます。
 
 ## インストール
 
@@ -29,10 +29,7 @@ sapphire-framework上に構築された、GitHub草風ヒートマップ付き�
 Windows は `sapphire-tally-desktop_<version>_x64-setup.exe`、macOS は `sapphire-tally-desktop_<version>_aarch64.dmg`、
 Linux は `sapphire-tally-desktop_<version>_x86_64.AppImage` です。PATH に `sapphire-tally` を置き、自分で最新版に更新します。
 初回の起動時に、ウィンドウを閉じている間も MCP サーバーや HTTP のクライアントが使えるよう、
-アプリサーバーをバックグラウンドで動かし続けるかを尋ねます。同期は Sapphire Bridge を通るので、
-[sapphire-framework の最新のリリース](https://github.com/sapphire-turtle/sapphire-framework/releases/latest)にある Sapphire Bridge のインストーラー
-（`sapphire-bridge-desktop-*`）も入れてください。
-
+アプリサーバーをバックグラウンドで動かし続けるかを尋ねます。
 ### ヘッドレス版：インストールスクリプト
 
 ```sh
@@ -47,8 +44,7 @@ curl -fsSL https://raw.githubusercontent.com/sapphire-turtle/sapphire-tally/main
 
 `sapphire-tally` を `~/.local/bin` にインストールします。ダウンロードしたファイルは、SHA-256 と、
 [minisign](https://jedisct1.github.io/minisign/) が `PATH` にあれば署名も確認してから入れます。
-同期に使う `sapphire-bridge` は入らないので、同期するホストでは [sapphire-framework のスクリプト](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install/README.ja.md)で
-あわせて入れてください。オプションはそちらと同じです。
+オプションは [sapphire-framework のスクリプト](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install/README.ja.md) と同じです。
 
 ### ヘッドレス版：cargo-binstall か cargo
 
@@ -70,11 +66,11 @@ sapphire-tally workspace sync enable         # 後から同期を切り替え（
 sapphire-tally mcp                           # stdio経由のMCP（エージェントから起動）
 ```
 
-同期はホストの `sapphire-bridge` を経由します。bridgeが動いていなければ、同期なしでワークスペースを提供します。HTTP経由のMCP（`http://127.0.0.1:3174/mcp`）は、アプリの `config.toml` で `[http.mcp] enabled = true` を設定すると（`sapphire-tally config set http.mcp.enabled=true`）有効になります。HTTPのクライアントは `sapphire-tally api-key add <名前> --profile read-only|read-write` で作ったAPIキーを使います。読み取り専用のキーは読み取りのツールだけを呼べます。
+サーバーは自分のエンドポイントで、ワークスペースのほかのデバイスと同期します。`sapphire-tally device invite` でチケットを作り、ほかのデバイスで `sapphire-tally workspace join <チケット>` を実行するとワークスペースがそこに置かれます。HTTP経由のMCP（`http://127.0.0.1:3174/mcp`）は、アプリの `config.toml` で `[http.mcp] enabled = true` を設定すると（`sapphire-tally config set http.mcp.enabled=true`）有効になります。HTTPのクライアントは `sapphire-tally api-key add <名前> --profile read-only|read-write` で作ったAPIキーを使います。読み取り専用のキーは読み取りのツールだけを呼べます。
 
 ## デスクトップアプリ
 
-`sapphire-tally-desktop` は、すべての種目を、それぞれの1年分のスタンプをGitHubの草のようなヒートマップ付きで一覧表示します（スタンプが多い日ほど濃い色）。日をクリックするとその日のスタンプ一覧、スタンプをクリックすると詳細表示・編集・削除ができます。**Stamp now**・**Stamp…**・**New activity**・**Details** で記録の追加・変更・削除ができます（種目を削除すると、確認のうえでそのスタンプもすべて削除されます）。設定ではサーバーのワークスペース選択とAPIキーの管理ができ、ワークグループはそこから開くSapphire Bridgeのウィンドウで管理します。CLIと同じく、ウィンドウは動作中の `sapphire-tally` サーバーと通信し、自分でサーバーを起動することはありません。
+`sapphire-tally-desktop` は、すべての種目を、それぞれの1年分のスタンプをGitHubの草のようなヒートマップ付きで一覧表示します（スタンプが多い日ほど濃い色）。日をクリックするとその日のスタンプ一覧、スタンプをクリックすると詳細表示・編集・削除ができます。**Stamp now**・**Stamp…**・**New activity**・**Details** で記録の追加・変更・削除ができます（種目を削除すると、確認のうえでそのスタンプもすべて削除されます）。設定ではサーバーのワークスペース選択と、デバイスとAPIキーの管理ができます。CLIと同じく、ウィンドウは動作中の `sapphire-tally` サーバーと通信し、自分でサーバーを起動することはありません。
 
 このバイナリはCLIも兼ねます。引数なしならウィンドウを開き、サブコマンド（`serve`・`mcp`・`status`・`workspace` など）を付ければ `sapphire-tally` と同じ処理をします。インストーラーはこれを `sapphire-tally` として PATH に置き、最新版に保つので、ヘッドレス版と並べずに、その代わりに入れてください。[Releases](https://github.com/sapphire-turtle/sapphire-tally/releases) のバイナリ（`sapphire-tally-desktop-<os>-<arch>`）も、そのまま実行できます。
 
@@ -114,7 +110,7 @@ timestamp: "2026-09-05T09:12:00+09:00"
 
 ## MCPツール
 
-`activity_add` / `activity_get` / `activity_update` / `activity_delete` / `activity_list` / `stamp_add` / `stamp_get` / `stamp_update` / `stamp_delete` / `stamp_list` / `heatmap` と、frameworkの読み取り専用ツール（`status`・`workspace_show`・`workspace_search`・`workspace_read_file`・`workspace_list_dir`・`workgroup_show`・`device_list`）
+`activity_add` / `activity_get` / `activity_update` / `activity_delete` / `activity_list` / `stamp_add` / `stamp_get` / `stamp_update` / `stamp_delete` / `stamp_list` / `heatmap` と、frameworkの読み取り専用ツール（`status`・`workspace_show`・`workspace_search`・`workspace_read_file`・`workspace_list_dir`・`device_list`）
 
 ## ライセンス
 

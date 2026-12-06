@@ -8,7 +8,7 @@ A stamp tracker with GitHub-style heatmaps built on [sapphire-framework](https:/
 
 > **Works with any MCP client.** AI integration is a standard MCP server, so sapphire-tally is not tied to [sapphire-agent](https://github.com/sapphire-turtle/sapphire-agent) despite the shared name — any AI harness that can act as an MCP client (Claude Code, Claude Desktop, …) can use it.
 
-**Under development.** One command, `sapphire-tally`, runs the app server and carries the framework's verbs (`workspace`, `api-key`, `config`, `mcp`, …); the workgroup, its devices and embedding are `sapphire-bridge`'s.
+**Under development.** One command, `sapphire-tally`, runs the app server and carries the framework's verbs (`workspace`, `device`, `api-key`, `config`, `mcp`, …).
 
 ## Installation
 
@@ -30,9 +30,7 @@ Download the installer for your platform from the [latest release](https://githu
 `sapphire-tally-desktop_<version>_x64-setup.exe` (Windows), `sapphire-tally-desktop_<version>_aarch64.dmg` (macOS) or
 `sapphire-tally-desktop_<version>_x86_64.AppImage` (Linux). It puts `sapphire-tally` on your `PATH` and keeps itself up to
 date; its first start asks to keep the app server running in the background, for the MCP
-server and HTTP clients while the window is closed. Sync goes through Sapphire Bridge,
-which has an installer of its own on
-[sapphire-framework's latest release](https://github.com/sapphire-turtle/sapphire-framework/releases/latest) (`sapphire-bridge-desktop-*`).
+server and HTTP clients while the window is closed.
 
 ### Headless: install script
 
@@ -48,9 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/sapphire-turtle/sapphire-tally/main
 
 This installs `sapphire-tally` into `~/.local/bin`, after checking the download against its
 SHA-256 and, when [minisign](https://jedisct1.github.io/minisign/) is on `PATH`, its signature.
-It does not install `sapphire-bridge`, which the app syncs through: on a host that syncs,
-install it with [sapphire-framework's script](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install) as well. The options are the same as
-that script's.
+The options are those of [sapphire-framework's script](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install).
 
 ### Headless: cargo-binstall or cargo
 
@@ -73,11 +69,11 @@ sapphire-tally workspace sync enable         # turn sync on or off later (also: 
 sapphire-tally mcp                           # MCP over stdio, for an agent to launch
 ```
 
-Sync goes through the host's `sapphire-bridge`; without one running, the server serves its workspace unsynced. To serve MCP over HTTP at `http://127.0.0.1:3174/mcp`, set `[http.mcp] enabled = true` in the app's `config.toml` (`sapphire-tally config set http.mcp.enabled=true`). HTTP clients present an API key from `sapphire-tally api-key add <name> --profile read-only|read-write`; a read-only key may call only the reading tools.
+The server syncs its workspace with the workspace's other devices over its own endpoint: `sapphire-tally device invite` makes a ticket, and `sapphire-tally workspace join <ticket>` on another device brings the workspace there. To serve MCP over HTTP at `http://127.0.0.1:3174/mcp`, set `[http.mcp] enabled = true` in the app's `config.toml` (`sapphire-tally config set http.mcp.enabled=true`). HTTP clients present an API key from `sapphire-tally api-key add <name> --profile read-only|read-write`; a read-only key may call only the reading tools.
 
 ## Desktop app
 
-`sapphire-tally-desktop` lists every activity with a year of its stamps as a GitHub-style heatmap — darker days have more stamps. Click a day to list its stamps, and a stamp to see, edit or delete it; **Stamp now**, **Stamp…**, **New activity** and **Details** add, change and delete records (deleting an activity deletes its stamps, after a confirmation). Settings pick the server's workspace and manage its API keys, and open the Sapphire Bridge window for the workgroup. Like the CLI, the window talks to the running `sapphire-tally` server and never starts one.
+`sapphire-tally-desktop` lists every activity with a year of its stamps as a GitHub-style heatmap — darker days have more stamps. Click a day to list its stamps, and a stamp to see, edit or delete it; **Stamp now**, **Stamp…**, **New activity** and **Details** add, change and delete records (deleting an activity deletes its stamps, after a confirmation). Settings pick the server's workspace and manage its devices and API keys. Like the CLI, the window talks to the running `sapphire-tally` server and never starts one.
 
 Its binary is also the CLI: run bare it opens the window, and with a subcommand (`serve`, `mcp`, `status`, `workspace`, …) it does what `sapphire-tally` does. Its installer puts it on PATH as `sapphire-tally` and keeps it up to date, so install it instead of the headless edition, not beside it. The bare binaries on the [Releases](https://github.com/sapphire-turtle/sapphire-tally/releases) page (`sapphire-tally-desktop-<os>-<arch>`) can still be run directly.
 
@@ -117,7 +113,7 @@ Bought it in Yokohama.
 
 ## MCP tools
 
-`activity_add` / `activity_get` / `activity_update` / `activity_delete` / `activity_list` / `stamp_add` / `stamp_get` / `stamp_update` / `stamp_delete` / `stamp_list` / `heatmap`, plus the framework's read-only tools (`status`, `workspace_show`, `workspace_search`, `workspace_read_file`, `workspace_list_dir`, `workgroup_show`, `device_list`)
+`activity_add` / `activity_get` / `activity_update` / `activity_delete` / `activity_list` / `stamp_add` / `stamp_get` / `stamp_update` / `stamp_delete` / `stamp_list` / `heatmap`, plus the framework's read-only tools (`status`, `workspace_show`, `workspace_search`, `workspace_read_file`, `workspace_list_dir`, `device_list`)
 
 ## License
 

@@ -8,9 +8,8 @@
 //! (`config list|get|set|unset`), signals, restarts and the log file. This
 //! module adds what is the tally's own:
 //!
-//! - **sync**, through the host's `sapphire-bridge`. A bridge that is not
-//!   running is not fatal: the server serves its workspace without sync and
-//!   picks the bridge up once it starts, or again after it restarts.
+//! - **sync**, over the app's own endpoint: the server is this device's sync
+//!   node for its workspace, with the workspace's other devices.
 //! - **the tally's methods** (`sapphire-tally.*`), which its MCP tools call:
 //!   the framework serves those tools on stdio (`sapphire-tally mcp`) and, when
 //!   `config.toml`'s `[http.mcp] enabled` turns it on, at `/mcp` on the
@@ -101,7 +100,7 @@ impl AppSettings for TallySettings {
 /// The tally's server, without sync: the framework's server with the tally's
 /// methods, its MCP tools, and its HTTP port.
 ///
-/// [`build_with`] adds the bridge; a test runs this as it is.
+/// [`build_with`] adds sync; a test runs this as it is.
 pub fn build() -> AppServer {
     let server = AppServer::new(&TALLY_CTX, VERSION)
         .app_api(sapphire_tally_mcp::APP_API)
@@ -114,14 +113,11 @@ pub fn build() -> AppServer {
 }
 
 /// The server `serve` runs, built again on every restart from `settings`:
-/// [`build`], syncing through the host's bridge, with the `mcp` status row and
+/// [`build`], syncing over the app's own endpoint, with the `mcp` status row and
 /// `edition`'s releases.
 ///
-/// The framework connects to the bridge when the server runs, and again
-/// whenever the bridge restarts; a bridge that is not running yet stops
-/// nothing but sync. Any other failure — a bridge of another version, say —
-/// stops the start. `service`, `update` and `mcp` build this too, but neither
-/// run it nor reach the bridge through it.
+/// The endpoint is bound when the server starts serving. `service`, `update` and
+/// `mcp` build this too, but do not run it, so they bind nothing.
 pub fn build_with(settings: &Settings, edition: Edition) -> AppServer {
     // Settings the framework cannot turn into its config stop the server
     // before this row is ever shown.
@@ -136,8 +132,7 @@ pub fn build_with(settings: &Settings, edition: Edition) -> AppServer {
     };
     build()
         .releases(edition.releases())
-        .sync_via_bridge()
-        .expect("the path of the running executable is readable")
+        .p2p()
         .status_rows(Arc::new(move || {
             vec![StatusRow {
                 name: "mcp".to_owned(),
