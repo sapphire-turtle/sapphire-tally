@@ -17,7 +17,7 @@ use grain_id::GrainId;
 use jiff::civil::Date;
 use sapphire_framework::gui::theme::{self, Tint, TintPicker, Tone};
 use sapphire_framework::gui::{Side, egui, tr};
-use sapphire_tally_core::{Activity, Stamp};
+use sapphire_tally_core::{Activity, Stamp, Unit};
 use sapphire_tally_mcp::methods::{
     ActivityDeleteParams, ActivityDeleted, EmptyParams, IdParams, QueryParams, StampAddParams,
     names,
@@ -801,9 +801,13 @@ impl TallyView {
                         ui.end_row();
                         ui.label("Unit");
                         if window.editing {
+                            // Day is the default: an update sends it back as
+                            // an empty unit, which removes the stored one.
+                            let label = unit_label(form);
                             egui::ComboBox::from_id_salt("activity_unit")
-                                .selected_text(form::unit_name(form.unit))
+                                .selected_text(label.clone())
                                 .show_ui(ui, |ui| {
+                                    ui.selectable_value(&mut form.unit, Unit::default(), label);
                                     for unit in form::UNITS {
                                         ui.selectable_value(
                                             &mut form.unit,
@@ -813,7 +817,7 @@ impl TallyView {
                                     }
                                 });
                         } else {
-                            ui.label(form::unit_name(form.unit));
+                            ui.label(unit_label(form));
                         }
                         ui.end_row();
                         ui.label("Target");
@@ -1152,6 +1156,16 @@ fn describe_deleted_activity(text: &str) -> String {
 
 fn first_line(text: &str) -> &str {
     text.lines().next().unwrap_or_default()
+}
+
+/// The unit as a window's label: the default says so, since an update sends
+/// it back as an empty unit, which removes the stored one.
+fn unit_label(form: &form::ActivityForm) -> String {
+    if form.unit == Unit::default() {
+        format!("{} (default)", form::unit_name(form.unit))
+    } else {
+        form::unit_name(form.unit).to_owned()
+    }
 }
 
 fn today() -> Date {
