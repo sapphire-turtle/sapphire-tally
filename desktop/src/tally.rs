@@ -803,21 +803,15 @@ impl TallyView {
                         if window.editing {
                             // Day is the default: an update sends it back as
                             // an empty unit, which removes the stored one.
-                            let label = unit_label(form);
                             egui::ComboBox::from_id_salt("activity_unit")
-                                .selected_text(label.clone())
+                                .selected_text(unit_label(form.unit))
                                 .show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut form.unit, Unit::default(), label);
                                     for unit in form::UNITS {
-                                        ui.selectable_value(
-                                            &mut form.unit,
-                                            unit,
-                                            form::unit_name(unit),
-                                        );
+                                        ui.selectable_value(&mut form.unit, unit, unit_label(unit));
                                     }
                                 });
                         } else {
-                            ui.label(unit_label(form));
+                            ui.label(unit_label(form.unit));
                         }
                         ui.end_row();
                         ui.label("Target");
@@ -1160,11 +1154,11 @@ fn first_line(text: &str) -> &str {
 
 /// The unit as a window's label: the default says so, since an update sends
 /// it back as an empty unit, which removes the stored one.
-fn unit_label(form: &form::ActivityForm) -> String {
-    if form.unit == Unit::default() {
-        format!("{} (default)", form::unit_name(form.unit))
+fn unit_label(unit: Unit) -> String {
+    if unit == Unit::default() {
+        format!("{} (default)", form::unit_name(unit))
     } else {
-        form::unit_name(form.unit).to_owned()
+        form::unit_name(unit).to_owned()
     }
 }
 
