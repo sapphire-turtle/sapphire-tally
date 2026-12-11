@@ -107,6 +107,8 @@ impl StampForm {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ActivityForm {
     pub title: String,
+    /// The period the count is measured and drawn in. `Unit::Day` is the
+    /// default; an update sends it back as an empty unit, which removes it.
     pub unit: Unit,
     /// The target count, empty when the activity is only counted.
     pub times: String,
@@ -164,17 +166,29 @@ impl ActivityForm {
         })
     }
 
-    /// Every field, so an emptied target or description is removed.
+    /// Every field, so an emptied target or description is removed, and a
+    /// unit set back to the default is removed.
     pub fn to_update_params(&self, id: GrainId) -> Result<ActivityUpdateParams, String> {
         Ok(ActivityUpdateParams {
             id: id.to_string(),
             title: Some(self.title()?),
-            unit: Some(unit_name(self.unit).to_owned()),
+            unit: Some(self.unit_param()),
             target: Some(self.target()?.map(|t| t.to_string()).unwrap_or_default()),
             // Every field, so a colour set back to the default is removed.
             color: Some(self.color.map(|c| c.to_string()).unwrap_or_default()),
             description: Some(self.description.clone()),
         })
+    }
+
+    /// The unit as an update sends it: empty when the form is on the default,
+    /// which the server reads as removing the unit — an activity stored
+    /// without a unit key stays without one across saves.
+    fn unit_param(&self) -> String {
+        if self.unit == Unit::default() {
+            String::new()
+        } else {
+            unit_name(self.unit).to_owned()
+        }
     }
 }
 
@@ -245,6 +259,39 @@ mod tests {
         let p = form.to_add_params().unwrap();
         assert_eq!(p.title, "筋トレ");
         assert_eq!(p.unit.as_deref(), Some("week"));
+    }
+
+    #[test]
+    fn an_updated_unit_set_back_to_day_is_sent_as_empty() {
+        // An update sends every field, and an empty unit removes it, so an
+        // activity without a unit key (the default, day) stays without one
+        // across saves; a new activity still names its unit.
+        let form = ActivityForm {
+            title: "タピオカ".into(),
+            ..ActivityForm::default()
+        };
+        assert_eq!(
+            form.to_update_params(id("012atvw"))
+                .unwrap()
+                .unit
+                .as_deref(),
+            Some("")
+        );
+        assert_eq!(form.to_add_params().unwrap().unit.as_deref(), Some("day"));
+
+        let form = ActivityForm {
+            title: "タピオカ".into(),
+            unit: Unit::Week,
+            ..ActivityForm::default()
+        };
+        assert_eq!(
+            form.to_update_params(id("012atvw"))
+                .unwrap()
+                .unit
+                .as_deref(),
+            Some("week")
+        );
+        assert_eq!(form.to_add_params().unwrap().unit.as_deref(), Some("week"));
     }
 
     #[test]
