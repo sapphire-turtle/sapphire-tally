@@ -28,7 +28,8 @@ pub struct Grid {
 }
 
 impl Grid {
-    /// [`WEEKS`] columns, the last one holding `end`.
+    /// [`WEEKS`] columns, the last one holding `end` — which may fall
+    /// mid-week; [`Grid::day`] returns `None` for the days past it.
     pub fn ending(end: Date) -> Grid {
         let monday = end - i64::from(end.weekday().to_monday_zero_offset()).days();
         Grid {
@@ -38,7 +39,8 @@ impl Grid {
     }
 
     /// The day at `week` (column) and `weekday` (row, Monday = 0), or `None`
-    /// past [`Grid::end`].
+    /// past [`Grid::end`] — the future the last column holds when `end`
+    /// falls mid-week is not drawn.
     pub fn day(&self, week: u64, weekday: u64) -> Option<Date> {
         let day = self.start + ((week * 7 + weekday) as i64).days();
         (day <= self.end).then_some(day)
@@ -86,6 +88,23 @@ mod tests {
         assert_eq!(grid.day(52, 0), Some(date("2026-10-12")));
         assert_eq!(grid.day(52, 1), Some(date("2026-10-13")));
         assert_eq!(grid.day(52, 2), None, "the future is not drawn");
+    }
+
+    #[test]
+    fn the_last_column_is_short_when_end_falls_mid_week() {
+        // The grid ends on a Tuesday (2026-10-13): the last column holds
+        // Mon and Tue, and Wed..Sun are the future, not drawn. The first
+        // column is complete — start is the Monday of that week.
+        let grid = Grid::ending(date("2026-10-13"));
+        assert_eq!(grid.start, date("2025-10-13"));
+        assert_eq!(grid.start.weekday(), jiff::civil::Weekday::Monday);
+        assert_eq!(grid.day(0, 0), Some(date("2025-10-13")));
+        assert_eq!(grid.day(52, 1), Some(date("2026-10-13")), "the end day");
+        assert_eq!(grid.day(52, 2), None, "the future is not drawn");
+        assert_eq!(grid.day(52, 6), None);
+        // A grid ending on a Sunday is whole: the last column is complete.
+        let grid = Grid::ending(date("2026-10-11")); // a Sunday
+        assert_eq!(grid.day(52, 6), Some(date("2026-10-11")));
     }
 
     #[test]
