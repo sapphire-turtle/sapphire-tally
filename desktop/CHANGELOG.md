@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1](https://github.com/sapphire-turtle/sapphire-tally/compare/v0.5.0...v0.5.1) - 2026-12-11
+
+### Fixed
+
+- *(desktop)* list each unit once in the unit combo
+- *(desktop)* the activity form can send a unit back to the default
+
+### Other
+
+- Merge pull request #70 from sapphire-turtle/maintain/sapphire-tally-unit-clearable-core
+- *(desktop)* pin the heatmap grid's end-of-week contract
+
 ## [0.5.0](https://github.com/sapphire-turtle/sapphire-tally/compare/v0.4.1...v0.5.0) - 2026-12-06
 
 ### Added
