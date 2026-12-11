@@ -64,7 +64,7 @@ impl Tally {
             activity.title = title;
         }
         if let Some(unit) = update.unit {
-            activity.unit = Some(unit);
+            activity.unit = unit;
         }
         if let Some(target) = update.target {
             activity.target = target;
@@ -612,6 +612,53 @@ mod tests {
             )
             .unwrap();
         assert_eq!(c.target, None);
+    }
+
+    #[test]
+    fn unit_is_set_kept_and_cleared() {
+        let (d, t) = tally();
+        let a = t
+            .create_activity("ハーモニカ", None, None, None, None)
+            .unwrap();
+        let set = t
+            .update_activity(
+                a.id,
+                ActivityUpdate {
+                    unit: Some(Some(Unit::Week)),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        assert_eq!(set.unit, Some(Unit::Week));
+        assert_eq!(t.get_activity(a.id).unwrap().unit, Some(Unit::Week));
+
+        let kept = t
+            .update_activity(
+                a.id,
+                ActivityUpdate {
+                    title: Some("ハーモニカ（朝）".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            kept.unit,
+            Some(Unit::Week),
+            "an update leaving unit out keeps it"
+        );
+
+        let cleared = t
+            .update_activity(
+                a.id,
+                ActivityUpdate {
+                    unit: Some(None),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        assert_eq!(cleared.unit, None);
+        let text = std::fs::read_to_string(store::activity_path(d.path(), a.id)).unwrap();
+        assert!(!text.contains("unit"), "{text}");
     }
 
     #[test]

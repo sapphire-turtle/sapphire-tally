@@ -171,7 +171,8 @@ pub struct ActivityUpdateParams {
     pub id: String,
     #[serde(default)]
     pub title: Option<String>,
-    /// Period the count is measured and drawn in: day/week/month.
+    /// Period the count is measured and drawn in: day/week/month. Omitted
+    /// leaves it as it is. An empty string removes it, back to the day default.
     #[serde(default)]
     pub unit: Option<String>,
     /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted leaves it as it is. An empty string removes it.
@@ -313,7 +314,8 @@ impl TallyMethods {
         (|| -> anyhow::Result<String> {
             let update = ActivityUpdate {
                 title: p.title,
-                unit: parse_unit(p.unit.as_deref())?,
+                // An empty string removes the unit.
+                unit: parse_unit_update(p.unit.as_deref())?,
                 // An empty string removes the target.
                 target: p
                     .target
@@ -496,6 +498,17 @@ fn parse_unit(s: Option<&str>) -> anyhow::Result<Option<Unit>> {
         .transpose()
 }
 
+/// The unit on update: `None` keeps it, `Some(None)` removes it, an empty
+/// string removes it (as the tool description says).
+fn parse_unit_update(s: Option<&str>) -> anyhow::Result<Option<Option<Unit>>> {
+    s.map(|s| {
+        (!s.trim().is_empty())
+            .then(|| Unit::parse_unit(s).map_err(anyhow::Error::msg))
+            .transpose()
+    })
+    .transpose()
+}
+
 fn parse_color(s: &str) -> anyhow::Result<Color> {
     s.parse::<Color>().map_err(anyhow::Error::msg)
 }
@@ -573,6 +586,53 @@ mod tests {
         let heat: serde_json::Value = serde_json::from_str(&heat).unwrap();
         assert_eq!(heat.as_array().unwrap()[0]["count"], 1);
         assert_eq!(heat.as_array().unwrap()[0]["period"], "2026-W36");
+    }
+
+    #[test]
+    fn unit_can_be_set_and_cleared_with_an_empty_string() {
+        let (_dir, m) = methods();
+        let created = m
+            .activity_add(ActivityAddParams {
+                title: "ハーモニカ".into(),
+                unit: Some("week".into()),
+                target: None,
+                color: None,
+                description: None,
+            })
+            .unwrap();
+        let id = serde_json::from_str::<serde_json::Value>(&created).unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        m.activity_update(ActivityUpdateParams {
+            id: id.clone(),
+            unit: Some("month".into()),
+            ..Default::default()
+        })
+        .unwrap();
+        let got: serde_json::Value =
+            serde_json::from_str(&m.activity_get(IdParams { id: id.clone() }).unwrap()).unwrap();
+        assert_eq!(got["unit"], "month");
+
+        // A bad unit is still a tool error, empty-or-not.
+        let err = m
+            .activity_update(ActivityUpdateParams {
+                id: id.clone(),
+                unit: Some("fortnight".into()),
+                ..Default::default()
+            })
+            .unwrap_err();
+        assert!(err.contains("fortnight"), "{err}");
+
+        m.activity_update(ActivityUpdateParams {
+            id: id.clone(),
+            unit: Some("   ".into()),
+            ..Default::default()
+        })
+        .unwrap();
+        let got: serde_json::Value =
+            serde_json::from_str(&m.activity_get(IdParams { id }).unwrap()).unwrap();
+        assert!(got.get("unit").is_none(), "the unit key is gone: {got}");
     }
 
     #[test]

@@ -98,7 +98,8 @@ impl TallyTools {
         oklch(C H)) or description. `unit` is the period the count is measured and drawn in. \
         A target is `N-bound` in that unit: `above` for a habit to build, `below` for one \
         to cut down; without one the activity is only counted. Omitted fields stay as they \
-        are; an empty target, color or description removes it. Returns the updated activity JSON."
+        are; an empty unit, target, color or description removes it. Returns the \
+        updated activity JSON."
     )]
     pub async fn activity_update(
         &self,
