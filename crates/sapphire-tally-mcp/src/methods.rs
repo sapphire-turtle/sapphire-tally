@@ -171,7 +171,8 @@ pub struct ActivityUpdateParams {
     pub id: String,
     #[serde(default)]
     pub title: Option<String>,
-    /// Period the count is measured and drawn in: day/week/month.
+    /// Period the count is measured and drawn in: day/week/month. Omitted
+    /// leaves it as it is. An empty string removes it.
     #[serde(default)]
     pub unit: Option<String>,
     /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted leaves it as it is. An empty string removes it.
@@ -279,7 +280,7 @@ impl TallyMethods {
 
     pub fn activity_add(&self, p: ActivityAddParams) -> Result<String, String> {
         (|| -> anyhow::Result<String> {
-            let unit = parse_unit(p.unit.as_deref())?;
+            let unit = p.unit.as_deref().map(parse_unit).transpose()?;
             let target = p
                 .target
                 .as_deref()
@@ -313,7 +314,12 @@ impl TallyMethods {
         (|| -> anyhow::Result<String> {
             let update = ActivityUpdate {
                 title: p.title,
-                unit: parse_unit(p.unit.as_deref())?,
+                // An empty string removes the unit.
+                unit: p
+                    .unit
+                    .as_deref()
+                    .map(|u| (!u.trim().is_empty()).then(|| parse_unit(u)).transpose())
+                    .transpose()?,
                 // An empty string removes the target.
                 target: p
                     .target
@@ -491,9 +497,8 @@ fn parse_id(s: &str) -> anyhow::Result<grain_id::GrainId> {
         .map_err(|_| anyhow::anyhow!("invalid grain-id `{s}`"))
 }
 
-fn parse_unit(s: Option<&str>) -> anyhow::Result<Option<Unit>> {
-    s.map(|s| Unit::parse_unit(s).map_err(anyhow::Error::msg))
-        .transpose()
+fn parse_unit(s: &str) -> anyhow::Result<Unit> {
+    Unit::parse_unit(s).map_err(anyhow::Error::msg)
 }
 
 fn parse_color(s: &str) -> anyhow::Result<Color> {
@@ -844,6 +849,41 @@ mod tests {
         assert_eq!(get(&m, &id)["color"], "oklch(0.15 255)");
         update(Some(""));
         assert!(get(&m, &id).get("color").is_none());
+    }
+
+    #[test]
+    fn unit_is_set_and_cleared_over_mcp() {
+        let (_dir, m) = methods();
+        let id = m
+            .activity_add(ActivityAddParams {
+                title: "ハーモニカ".into(),
+                unit: Some("week".into()),
+                target: None,
+                color: None,
+                description: None,
+            })
+            .unwrap()
+            .parse::<serde_json::Value>()
+            .unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let update = |unit: Option<&str>| {
+            m.activity_update(ActivityUpdateParams {
+                id: id.clone(),
+                unit: unit.map(Into::into),
+                ..Default::default()
+            })
+        };
+        update(None).unwrap();
+        assert_eq!(get(&m, &id)["unit"], "week", "omitted keeps it");
+        update(Some("month")).unwrap();
+        assert_eq!(get(&m, &id)["unit"], "month");
+        update(Some("")).unwrap();
+        assert!(
+            get(&m, &id).get("unit").is_none(),
+            "empty string removes it"
+        );
     }
 
     #[test]

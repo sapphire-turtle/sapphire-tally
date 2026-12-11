@@ -283,7 +283,8 @@ pub struct Stamp {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct ActivityUpdate {
     pub title: Option<String>,
-    pub unit: Option<Unit>,
+    /// `Some(None)` removes the unit.
+    pub unit: Option<Option<Unit>>,
     /// `Some(None)` removes the target.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target: Option<Option<Target>>,
