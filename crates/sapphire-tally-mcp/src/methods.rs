@@ -184,7 +184,7 @@ pub struct ActivityUpdateParams {
     /// whitespace-only string removes it.
     #[serde(default)]
     pub color: Option<String>,
-    /// Free Markdown text. An empty string removes it.
+    /// Free Markdown text. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub description: Option<String>,
 }
@@ -231,7 +231,7 @@ pub struct StampUpdateParams {
     /// ISO 8601 timestamp with a timezone.
     #[serde(default)]
     pub timestamp: Option<String>,
-    /// Free Markdown text. An empty string removes it.
+    /// Free Markdown text. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub comment: Option<String>,
 }
