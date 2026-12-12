@@ -143,7 +143,9 @@ pub struct EmptyParams {}
 #[derive(Debug, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct ActivityAddParams {
     pub title: String,
-    /// Period the count is measured and drawn in: day/week/month (day when omitted).
+    /// Period the count is measured and drawn in: day/week/month. Omitted
+    /// or empty (whitespace included) means none, which draws and counts as
+    /// day. A non-empty value is one of day/week/month or the call fails.
     #[serde(default)]
     pub unit: Option<String>,
     /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted means only counted.
@@ -172,17 +174,17 @@ pub struct ActivityUpdateParams {
     #[serde(default)]
     pub title: Option<String>,
     /// Period the count is measured and drawn in: day/week/month. Omitted
-    /// leaves it as it is. An empty string removes it.
+    /// leaves it as it is. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub unit: Option<String>,
-    /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted leaves it as it is. An empty string removes it.
+    /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted leaves it as it is. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub target: Option<String>,
-    /// A swatch name (green, blue, …) or oklch(C H). On update an empty
-    /// string removes it.
+    /// A swatch name (green, blue, …) or oklch(C H). On update an empty or
+    /// whitespace-only string removes it.
     #[serde(default)]
     pub color: Option<String>,
-    /// Free Markdown text. An empty string removes it.
+    /// Free Markdown text. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub description: Option<String>,
 }
@@ -229,7 +231,7 @@ pub struct StampUpdateParams {
     /// ISO 8601 timestamp with a timezone.
     #[serde(default)]
     pub timestamp: Option<String>,
-    /// Free Markdown text. An empty string removes it.
+    /// Free Markdown text. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub comment: Option<String>,
 }
@@ -280,20 +282,11 @@ impl TallyMethods {
 
     pub fn activity_add(&self, p: ActivityAddParams) -> Result<String, String> {
         (|| -> anyhow::Result<String> {
-            let unit = p.unit.as_deref().map(parse_unit).transpose()?;
-            let target = p
-                .target
-                .as_deref()
-                .filter(|t| !t.trim().is_empty())
-                .map(parse_target)
-                .transpose()?;
-            // An empty string is no colour, as on update.
-            let color = p
-                .color
-                .as_deref()
-                .filter(|c| !c.trim().is_empty())
-                .map(parse_color)
-                .transpose()?;
+            // An empty string is none on add — as the remove states of
+            // `clearable` read — so each arm flattens away the distinction.
+            let unit = clearable(p.unit.as_deref(), parse_unit)?.flatten();
+            let target = clearable(p.target.as_deref(), parse_target)?.flatten();
+            let color = clearable(p.color.as_deref(), parse_color)?.flatten();
             let a = self
                 .tally
                 .create_activity(&p.title, unit, target, color, p.description)?;
@@ -314,24 +307,9 @@ impl TallyMethods {
         (|| -> anyhow::Result<String> {
             let update = ActivityUpdate {
                 title: p.title,
-                // An empty string removes the unit.
-                unit: p
-                    .unit
-                    .as_deref()
-                    .map(|u| (!u.trim().is_empty()).then(|| parse_unit(u)).transpose())
-                    .transpose()?,
-                // An empty string removes the target.
-                target: p
-                    .target
-                    .as_deref()
-                    .map(|t| (!t.trim().is_empty()).then(|| parse_target(t)).transpose())
-                    .transpose()?,
-                // An empty string removes the colour.
-                color: p
-                    .color
-                    .as_deref()
-                    .map(|c| (!c.trim().is_empty()).then(|| parse_color(c)).transpose())
-                    .transpose()?,
+                unit: clearable(p.unit.as_deref(), parse_unit)?,
+                target: clearable(p.target.as_deref(), parse_target)?,
+                color: clearable(p.color.as_deref(), parse_color)?,
                 description: p.description,
             };
             let a = self.tally.update_activity(parse_id(&p.id)?, update)?;
@@ -524,6 +502,23 @@ fn parse_date(s: Option<&str>, field: &str) -> anyhow::Result<Option<jiff::civil
     .transpose()
 }
 
+/// Parse a field an empty string clears:
+///
+/// - `None` — the parameter is absent: leave the field as it is.
+/// - `Some(None)` — an empty or whitespace-only string: remove the field.
+/// - `Some(Some(x))` — a value: parse it with `parse` and set it.
+///
+/// `activity_update` gives `ActivityUpdate`'s `Option<Option<T>>` fields
+/// straight through; `activity_add` takes the same parse and `flatten`s the
+/// result, where every "remove" state means none.
+fn clearable<T>(
+    s: Option<&str>,
+    parse: impl FnOnce(&str) -> anyhow::Result<T>,
+) -> anyhow::Result<Option<Option<T>>> {
+    s.map(|s| (!s.trim().is_empty()).then(|| parse(s)).transpose())
+        .transpose()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -711,6 +706,39 @@ mod tests {
         assert!(err.contains("fortnight"), "{err}");
     }
 
+    #[test]
+    fn an_invalid_unit_on_update_returns_tool_error() {
+        let (_dir, m) = methods();
+        let id = add(&m, "ハーモニカ", None);
+        let err = m
+            .activity_update(ActivityUpdateParams {
+                id: id.clone(),
+                unit: Some("fortnight".into()),
+                ..Default::default()
+            })
+            .unwrap_err();
+        assert!(err.contains("fortnight"), "{err}");
+        // A refused parse writes nothing: the field is still as it was.
+        assert!(get(&m, &id).get("unit").is_none());
+    }
+
+    #[test]
+    fn an_empty_unit_on_add_means_none() {
+        let (_dir, m) = methods();
+        let created: serde_json::Value = serde_json::from_str(
+            &m.activity_add(ActivityAddParams {
+                title: "x".into(),
+                unit: Some(" ".into()),
+                target: None,
+                color: None,
+                description: None,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(created.get("unit").is_none(), "{created}");
+    }
+
     fn add(m: &TallyMethods, title: &str, target: Option<&str>) -> String {
         let v: serde_json::Value = serde_json::from_str(
             &m.activity_add(ActivityAddParams {
@@ -883,6 +911,14 @@ mod tests {
         assert!(
             get(&m, &id).get("unit").is_none(),
             "empty string removes it"
+        );
+        // The code keys off trim(), so a whitespace-only string clears too,
+        // mirroring the target and color clear tests.
+        update(Some("month")).unwrap();
+        update(Some("   ")).unwrap();
+        assert!(
+            get(&m, &id).get("unit").is_none(),
+            "whitespace-only string removes it"
         );
     }
 
