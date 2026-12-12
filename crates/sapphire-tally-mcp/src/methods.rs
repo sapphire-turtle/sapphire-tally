@@ -144,8 +144,8 @@ pub struct EmptyParams {}
 pub struct ActivityAddParams {
     pub title: String,
     /// Period the count is measured and drawn in: day/week/month. Omitted
-    /// or empty means none, which draws and counts as day. A non-empty
-    /// value is one of day/week/month or the call fails.
+    /// or empty (whitespace included) means none, which draws and counts as
+    /// day. A non-empty value is one of day/week/month or the call fails.
     #[serde(default)]
     pub unit: Option<String>,
     /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted means only counted.
@@ -174,14 +174,14 @@ pub struct ActivityUpdateParams {
     #[serde(default)]
     pub title: Option<String>,
     /// Period the count is measured and drawn in: day/week/month. Omitted
-    /// leaves it as it is. An empty string removes it.
+    /// leaves it as it is. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub unit: Option<String>,
-    /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted leaves it as it is. An empty string removes it.
+    /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted leaves it as it is. An empty or whitespace-only string removes it.
     #[serde(default)]
     pub target: Option<String>,
-    /// A swatch name (green, blue, …) or oklch(C H). On update an empty
-    /// string removes it.
+    /// A swatch name (green, blue, …) or oklch(C H). On update an empty or
+    /// whitespace-only string removes it.
     #[serde(default)]
     pub color: Option<String>,
     /// Free Markdown text. An empty string removes it.
@@ -282,27 +282,11 @@ impl TallyMethods {
 
     pub fn activity_add(&self, p: ActivityAddParams) -> Result<String, String> {
         (|| -> anyhow::Result<String> {
-            // An empty string is no unit, as target and color are: the
-            // activity draws and counts as day.
-            let unit = p
-                .unit
-                .as_deref()
-                .filter(|u| !u.trim().is_empty())
-                .map(parse_unit)
-                .transpose()?;
-            let target = p
-                .target
-                .as_deref()
-                .filter(|t| !t.trim().is_empty())
-                .map(parse_target)
-                .transpose()?;
-            // An empty string is no colour, as on update.
-            let color = p
-                .color
-                .as_deref()
-                .filter(|c| !c.trim().is_empty())
-                .map(parse_color)
-                .transpose()?;
+            // An empty string is none on add — as the remove states of
+            // `clearable` read — so each arm flattens away the distinction.
+            let unit = clearable(p.unit.as_deref(), parse_unit)?.flatten();
+            let target = clearable(p.target.as_deref(), parse_target)?.flatten();
+            let color = clearable(p.color.as_deref(), parse_color)?.flatten();
             let a = self
                 .tally
                 .create_activity(&p.title, unit, target, color, p.description)?;
@@ -503,22 +487,6 @@ fn parse_target(s: &str) -> anyhow::Result<Target> {
     s.parse::<Target>().map_err(anyhow::Error::msg)
 }
 
-/// Parse an update field that an empty string clears:
-///
-/// - `None` — the parameter is absent: leave the field as it is.
-/// - `Some(None)` — an empty or whitespace-only string: remove the field.
-/// - `Some(Some(x))` — a value: parse it with `parse` and set it.
-///
-/// `activity_update` gives `ActivityUpdate`'s `Option<Option<T>>` fields
-/// straight through, so all three callers share this shape.
-fn clearable<T, P>(s: Option<&str>, parse: P) -> anyhow::Result<Option<Option<T>>>
-where
-    P: Fn(&str) -> anyhow::Result<T>,
-{
-    s.map(|s| (!s.trim().is_empty()).then(|| parse(s)).transpose())
-        .transpose()
-}
-
 fn parse_timestamp(s: Option<&str>) -> anyhow::Result<Option<jiff::Timestamp>> {
     s.map(|s| {
         sapphire_tally_core::time::parse(s).map_err(|e| anyhow::anyhow!("invalid timestamp: {e}"))
@@ -532,6 +500,23 @@ fn parse_date(s: Option<&str>, field: &str) -> anyhow::Result<Option<jiff::civil
             .map_err(|e| anyhow::anyhow!("invalid {field} date: {e}"))
     })
     .transpose()
+}
+
+/// Parse a field an empty string clears:
+///
+/// - `None` — the parameter is absent: leave the field as it is.
+/// - `Some(None)` — an empty or whitespace-only string: remove the field.
+/// - `Some(Some(x))` — a value: parse it with `parse` and set it.
+///
+/// `activity_update` gives `ActivityUpdate`'s `Option<Option<T>>` fields
+/// straight through; `activity_add` takes the same parse and `flatten`s the
+/// result, where every "remove" state means none.
+fn clearable<T>(
+    s: Option<&str>,
+    parse: impl FnOnce(&str) -> anyhow::Result<T>,
+) -> anyhow::Result<Option<Option<T>>> {
+    s.map(|s| (!s.trim().is_empty()).then(|| parse(s)).transpose())
+        .transpose()
 }
 
 #[cfg(test)]
