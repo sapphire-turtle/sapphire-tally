@@ -67,11 +67,13 @@ impl TallyTools {
 impl TallyTools {
     #[tool(
         description = "Create a new activity (tracker). `unit` is the optional \
-        period the count is measured and drawn in: day/week/month (default day). A `target` \
+        period the count is measured and drawn in: day/week/month. Omitted or empty \
+        means none, which counts and draws as day; a non-empty value is one of \
+        day/week/month or the call fails. A `target` \
         is `N-bound`, counted in that unit: `above` for a habit to build, `below` for one \
         to cut down. An activity without a target is only counted. `color` is the heatmap colour: a swatch name \
         (neutral/accent/red/orange/yellow/green/cyan/blue/purple) or oklch(C H) with \
-        0 <= C <= 0.25 and 0 <= H < 360; derived from the title when omitted. \
+        0 <= C <= 0.25 and 0 <= H < 360; derived from the title when omitted or empty. \
         `description` is optional Markdown. Returns the created activity JSON including \
         its id."
     )]
