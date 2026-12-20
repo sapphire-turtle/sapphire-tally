@@ -70,7 +70,7 @@ impl TallyTools {
         period the count is measured and drawn in: day/week/month (default day). A `target` \
         is `N-bound`, counted in that unit: `above` for a habit to build, `below` for one \
         to cut down. An activity without a target is only counted; an empty (whitespace included) \
-        `target`, `unit` or `description` means none. `color` is the heatmap colour: a swatch name \
+        `target` or `description` means none. `color` is the heatmap colour: a swatch name \
         (neutral/accent/red/orange/yellow/green/cyan/blue/purple) or oklch(C H) with \
         0 <= C <= 0.25 and 0 <= H < 360; derived from the title when omitted. \
         `description` is optional Markdown. Returns the created activity JSON including \
