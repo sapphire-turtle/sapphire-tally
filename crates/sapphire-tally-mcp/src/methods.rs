@@ -148,14 +148,14 @@ pub struct ActivityAddParams {
     /// day. A non-empty value is one of day/week/month or the call fails.
     #[serde(default)]
     pub unit: Option<String>,
-    /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted means only counted.
+    /// The activity's target, as `N-bound`: `3-below` is a habit cut to at most 3 its unit. Omitted or empty (whitespace included) means none — the activity is only counted.
     #[serde(default)]
     pub target: Option<String>,
     /// A swatch name (green, blue, …) or oklch(C H). Derived from the title
     /// when omitted or empty.
     #[serde(default)]
     pub color: Option<String>,
-    /// Free Markdown text about the activity.
+    /// Free Markdown text about the activity. Omitted or empty means none.
     #[serde(default)]
     pub description: Option<String>,
 }
