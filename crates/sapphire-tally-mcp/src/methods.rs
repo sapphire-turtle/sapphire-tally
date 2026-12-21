@@ -709,7 +709,7 @@ mod tests {
     #[test]
     fn an_invalid_unit_on_update_returns_tool_error() {
         let (_dir, m) = methods();
-        let id = add(&m, "ハーモニカ", None);
+        let id = add(&m, "piano", None);
         let err = m
             .activity_update(ActivityUpdateParams {
                 id: id.clone(),
@@ -884,7 +884,7 @@ mod tests {
         let (_dir, m) = methods();
         let id = m
             .activity_add(ActivityAddParams {
-                title: "ハーモニカ".into(),
+                title: "piano".into(),
                 unit: Some("week".into()),
                 target: None,
                 color: None,
