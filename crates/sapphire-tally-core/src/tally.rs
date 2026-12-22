@@ -722,11 +722,12 @@ mod tests {
         assert_eq!(buckets[0].count, 1);
 
         // A window with no stamps yields no buckets, not a zero-count one.
+        // A year past the stamped dates: a window with nothing in it.
         let none = t
             .heatmap(
                 None,
-                Some(jiff::civil::date(2026, 10, 1)),
-                Some(jiff::civil::date(2026, 10, 2)),
+                Some(jiff::civil::date(2027, 9, 3)),
+                Some(jiff::civil::date(2027, 9, 5)),
             )
             .unwrap();
         assert!(none.is_empty(), "{none:?}");
@@ -738,19 +739,33 @@ mod tests {
         let a = t
             .create_activity("タピオカ", None, None, None, None)
             .unwrap();
-        let b = t.create_activity("筋トレ", None, None, None, None).unwrap();
+        // A week unit, so the two activities bucket in different period shapes
+        // and the scoped result cannot be mistaken for the unscoped one.
+        let b = t
+            .create_activity("筋トレ", Some(Unit::Week), None, None, None)
+            .unwrap();
         t.add_stamp(a.id, Some(wall("2026-09-02T09:00:00")), None)
             .unwrap();
         t.add_stamp(b.id, Some(wall("2026-09-02T09:00:00")), None)
             .unwrap();
 
-        // Unfiltered, both activities have a bucket.
-        assert_eq!(t.heatmap(None, None, None).unwrap().len(), 2);
+        // Unfiltered, both activities have a bucket, in their own unit's shape.
+        let both = t.heatmap(None, None, None).unwrap();
+        assert_eq!(both.len(), 2, "{both:?}");
+        assert!(
+            both.iter()
+                .any(|b| b.activity == a.id && b.period == "2026-09-02")
+        );
+        assert!(
+            both.iter()
+                .any(|x| x.activity == b.id && x.period == "2026-W36")
+        );
 
         // Scoped, only the named activity's bucket is there.
         let only_a = t.heatmap(Some(a.id), None, None).unwrap();
         assert_eq!(only_a.len(), 1, "{only_a:?}");
         assert_eq!(only_a[0].activity, a.id);
+        assert_eq!(only_a[0].period, "2026-09-02");
         assert_eq!(only_a[0].count, 1);
     }
 
