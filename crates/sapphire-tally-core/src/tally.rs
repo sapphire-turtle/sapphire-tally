@@ -698,4 +698,74 @@ mod tests {
         let text = std::fs::read_to_string(store::activity_path(d.path(), a.id)).unwrap();
         assert!(!text.contains("color"), "{text}");
     }
+
+    #[test]
+    fn heatmap_honours_the_date_window() {
+        let (_dir, t) = tally();
+        let a = t
+            .create_activity("タピオカ", None, None, None, None)
+            .unwrap();
+        // One stamp inside the window, one on each side of it.
+        t.add_stamp(a.id, Some(wall("2026-09-02T09:00:00")), None)
+            .unwrap();
+        t.add_stamp(a.id, Some(wall("2026-09-04T09:00:00")), None)
+            .unwrap();
+        t.add_stamp(a.id, Some(wall("2026-09-06T09:00:00")), None)
+            .unwrap();
+
+        let from = jiff::civil::date(2026, 9, 3);
+        let to = jiff::civil::date(2026, 9, 5);
+        let buckets = t.heatmap(None, Some(from), Some(to)).unwrap();
+        // The window holds three days and only the 4th has a stamp.
+        assert_eq!(buckets.len(), 1, "{buckets:?}");
+        assert_eq!(buckets[0].period, "2026-09-04");
+        assert_eq!(buckets[0].count, 1);
+
+        // A window with no stamps yields no buckets, not a zero-count one.
+        let none = t
+            .heatmap(
+                None,
+                Some(jiff::civil::date(2026, 10, 1)),
+                Some(jiff::civil::date(2026, 10, 2)),
+            )
+            .unwrap();
+        assert!(none.is_empty(), "{none:?}");
+    }
+
+    #[test]
+    fn heatmap_scopes_to_one_activity_and_leaves_the_others_out() {
+        let (_dir, t) = tally();
+        let a = t
+            .create_activity("タピオカ", None, None, None, None)
+            .unwrap();
+        let b = t.create_activity("筋トレ", None, None, None, None).unwrap();
+        t.add_stamp(a.id, Some(wall("2026-09-02T09:00:00")), None)
+            .unwrap();
+        t.add_stamp(b.id, Some(wall("2026-09-02T09:00:00")), None)
+            .unwrap();
+
+        // Unfiltered, both activities have a bucket.
+        assert_eq!(t.heatmap(None, None, None).unwrap().len(), 2);
+
+        // Scoped, only the named activity's bucket is there.
+        let only_a = t.heatmap(Some(a.id), None, None).unwrap();
+        assert_eq!(only_a.len(), 1, "{only_a:?}");
+        assert_eq!(only_a[0].activity, a.id);
+        assert_eq!(only_a[0].count, 1);
+    }
+
+    #[test]
+    fn a_stamp_on_a_deleted_activity_stops_counting() {
+        let (_dir, t) = tally();
+        let a = t
+            .create_activity("タピオカ", None, None, None, None)
+            .unwrap();
+        t.add_stamp(a.id, Some(wall("2026-09-02T09:00:00")), None)
+            .unwrap();
+        assert_eq!(t.heatmap(None, None, None).unwrap().len(), 1);
+
+        // Deleting the activity with its stamps empties the heatmap too.
+        t.delete_activity(a.id, true).unwrap();
+        assert!(t.heatmap(None, None, None).unwrap().is_empty());
+    }
 }
