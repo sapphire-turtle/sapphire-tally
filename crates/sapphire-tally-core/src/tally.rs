@@ -262,9 +262,20 @@ impl Tally {
 /// The ids of the record files in `dir`: `<grain-id>.md`. Other files are
 /// ignored, and a `.md` whose name is not a grain-id is skipped with a
 /// warning.
+///
+/// A directory that is not there is empty, not an [`Error::Io`]: the layout is
+/// created by [`Tally::open`], but a directory taken from elsewhere — a
+/// workspace synced onto this one, a copy of another machine's — can be
+/// missing `stamps/` or `activities/` entirely, and every record in it is then
+/// absent rather than unreadable.
 fn record_ids(dir: &Path) -> Result<Vec<GrainId>> {
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e.into()),
+    };
     let mut ids = Vec::new();
-    for entry in std::fs::read_dir(dir)? {
+    for entry in entries {
         let path = entry?.path();
         if path.extension().and_then(|e| e.to_str()) != Some(store::EXTENSION) {
             continue;
@@ -697,5 +708,27 @@ mod tests {
         assert_eq!(cleared.color, None);
         let text = std::fs::read_to_string(store::activity_path(d.path(), a.id)).unwrap();
         assert!(!text.contains("color"), "{text}");
+    }
+
+    #[test]
+    fn a_missing_records_directory_reads_as_no_records() {
+        let (dir, t) = tally();
+        let a = t
+            .create_activity("タピオカ", None, None, None, None)
+            .unwrap();
+        t.add_stamp(a.id, Some(wall("2026-09-02T10:00:00")), None)
+            .unwrap();
+        assert_eq!(t.list_stamps(None, None, None).unwrap().len(), 1);
+        assert_eq!(t.heatmap(None, None, None).unwrap().len(), 1);
+
+        // A workspace synced from elsewhere, or copied by hand, can be missing
+        // a records directory altogether. That is no records, not an IO error.
+        std::fs::remove_dir_all(dir.path().join("stamps")).unwrap();
+        assert!(t.list_stamps(None, None, None).unwrap().is_empty());
+        assert!(t.heatmap(None, None, None).unwrap().is_empty());
+
+        std::fs::remove_dir_all(dir.path().join("activities")).unwrap();
+        assert!(t.list_activities().unwrap().is_empty());
+        assert!(t.heatmap(None, None, None).unwrap().is_empty());
     }
 }
