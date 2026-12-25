@@ -29,7 +29,7 @@ rmcp = { version = "3.5", default-features = false, features = ["server", "macro
 # subcommand and `/mcp` over HTTP. `redb-store` must be named: with default
 # features off the framework's persistent store silently falls back to
 # in-memory otherwise.
-sapphire-framework = { version = "0.30.0", default-features = false }
+sapphire-framework = { version = "0.31.0", default-features = false }
 sapphire-frontmatter = { package = "sapphire-framework-frontmatter", version = "0.30.0" }
 sapphire-workspace = { package = "sapphire-framework-workspace", version = "0.30.0", default-features = false }
 schemars = "1.0"
