@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2](https://github.com/sapphire-turtle/sapphire-tally/compare/sapphire-tally-mcp-v0.4.1...sapphire-tally-mcp-v0.4.2) - 2026-12-25
+
+### Other
+
+- Merge pull request #85 from sapphire-turtle/maintain/sapphire-tally-84-docs
+- *(mcp)* ASCII activity titles in the two new tests ([#86](https://github.com/sapphire-turtle/sapphire-tally/pull/86))
+- *(mcp)* the empty-means-none clause names target and description, not unit
+- *(mcp)* activity_add's target and description docs state the empty-means-none rule
+- Merge remote-tracking branch 'origin/main' into pr77-rebase
+- *(mcp)* the description/comment remove wording covers whitespace too
+- *(mcp)* add's three filter arms use clearable() + flatten too
+- *(mcp)* one clearable() helper for the update parse arms; empty unit on add means none
+
 ## [0.4.1](https://github.com/sapphire-turtle/sapphire-tally/compare/sapphire-tally-mcp-v0.4.0...sapphire-tally-mcp-v0.4.1) - 2026-12-17
 
 ### Fixed
