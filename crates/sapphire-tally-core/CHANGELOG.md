@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4](https://github.com/sapphire-turtle/sapphire-tally/compare/sapphire-tally-core-v0.2.3...sapphire-tally-core-v0.2.4) - 2026-12-25
+
+### Fixed
+
+- *(core)* a missing records directory reads as no records
+
+### Other
+
+- origin/main into #90
+- *(tally)* give the scoped heatmap test a second unit, and anchor the empty window
+- *(tally)* the heatmap's date window, activity scope and deletion
+
 ## [0.2.3](https://github.com/sapphire-turtle/sapphire-tally/compare/sapphire-tally-core-v0.2.2...sapphire-tally-core-v0.2.3) - 2026-12-17
 
 ### Fixed

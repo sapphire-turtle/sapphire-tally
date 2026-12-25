@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2](https://github.com/sapphire-turtle/sapphire-tally/compare/sapphire-tally-cli-v0.5.1...sapphire-tally-cli-v0.5.2) - 2026-12-25
+
+### Other
+
+- updated the following local packages: sapphire-tally-core, sapphire-tally-server
+
 ## [0.5.0](https://github.com/sapphire-turtle/sapphire-tally/compare/sapphire-tally-cli-v0.4.1...sapphire-tally-cli-v0.5.0) - 2026-12-06
 
 ### Other
