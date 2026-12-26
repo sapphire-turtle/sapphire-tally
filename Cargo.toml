@@ -29,9 +29,13 @@ rmcp = { version = "3.5", default-features = false, features = ["server", "macro
 # subcommand and `/mcp` over HTTP. `redb-store` must be named: with default
 # features off the framework's persistent store silently falls back to
 # in-memory otherwise.
-sapphire-framework = { version = "0.30.0", default-features = false }
-sapphire-frontmatter = { package = "sapphire-framework-frontmatter", version = "0.30.0" }
-sapphire-workspace = { package = "sapphire-framework-workspace", version = "0.30.0", default-features = false }
+sapphire-framework = { version = "0.31.0", default-features = false }
+# Both must carry the same version as `sapphire-framework` above. They are the
+# framework's own sub-crates, re-exported through the facade, so a pin that
+# lags it puts two copies of sapphire_framework_workspace in the graph and the
+# app server fails to compile with E0308 on its AppContext.
+sapphire-frontmatter = { package = "sapphire-framework-frontmatter", version = "0.31.0" }
+sapphire-workspace = { package = "sapphire-framework-workspace", version = "0.31.0", default-features = false }
 schemars = "1.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
