@@ -6406,10 +6406,10 @@ checksum = "dccc2b1f9184eddc58b1b4433d69ea94ea222637b6844a4766e34888ad7aaa7c"
 dependencies = [
  "sapphire-framework-backend",
  "sapphire-framework-gui",
- "sapphire-framework-ipc 0.31.0",
+ "sapphire-framework-ipc",
  "sapphire-framework-mcp",
  "sapphire-framework-server",
- "sapphire-framework-workspace 0.31.0",
+ "sapphire-framework-workspace",
 ]
 
 [[package]]
@@ -6421,26 +6421,14 @@ dependencies = [
  "async-trait",
  "grain-id",
  "indexmap",
- "sapphire-framework-ipc 0.31.0",
+ "sapphire-framework-ipc",
  "sapphire-framework-server-api",
- "sapphire-framework-workspace 0.31.0",
+ "sapphire-framework-workspace",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
-]
-
-[[package]]
-name = "sapphire-framework-bridge-api"
-version = "4.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6025e0873475f7d36611727a44297c7be17a263f50185fe530f2c24e938efd12"
-dependencies = [
- "base64 0.23.1",
- "grain-id",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -6459,9 +6447,9 @@ dependencies = [
 
 [[package]]
 name = "sapphire-framework-frontmatter"
-version = "0.30.1"
+version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3aa86823aaeee2a7ea75adfa7581b625953316bc9b3ba45ab0fc3e403e8f47a"
+checksum = "e67dba19b261fee81cfa97957e664ba195364800d94ea70f19ad627131a8c0eb"
 dependencies = [
  "serde",
  "serde-saphyr",
@@ -6485,31 +6473,14 @@ dependencies = [
  "grain-id",
  "jiff",
  "sapphire-framework-backend",
- "sapphire-framework-bridge-api 5.0.0",
- "sapphire-framework-ipc 0.31.0",
+ "sapphire-framework-bridge-api",
+ "sapphire-framework-ipc",
  "sapphire-framework-keys",
  "sapphire-framework-update",
- "sapphire-framework-workspace 0.31.0",
+ "sapphire-framework-workspace",
  "serde_json",
  "tokio",
  "tracing",
-]
-
-[[package]]
-name = "sapphire-framework-ipc"
-version = "0.30.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed51645501db6564ce1cdadbe02388bf0151f320a6b09964b3034982a95cb81d"
-dependencies = [
- "corundum-framework-platform",
- "libc",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -6550,7 +6521,7 @@ checksum = "c1e8836fb98aa57221ee65dabe33c5d333e530ec518e39479b49c2bdd6c1b127"
 dependencies = [
  "axum",
  "rmcp",
- "sapphire-framework-ipc 0.31.0",
+ "sapphire-framework-ipc",
  "sapphire-framework-keys",
  "sapphire-framework-server-api",
  "schemars",
@@ -6605,21 +6576,6 @@ dependencies = [
 
 [[package]]
 name = "sapphire-framework-retrieve"
-version = "0.30.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4203c05cadd8d8bfcced6074974008abd77cad1b69f8ad302f03a801d94432db"
-dependencies = [
- "instant-distance",
- "redb",
- "serde",
- "serde_json",
- "tantivy",
- "thiserror 2.0.21",
- "tracing",
-]
-
-[[package]]
-name = "sapphire-framework-retrieve"
 version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca1fd1fcf99d3265ed323fc2563c0d4303e1a1febf38d1fe1accb9c09de5f05d"
@@ -6651,8 +6607,8 @@ dependencies = [
  "metrics",
  "notify",
  "sapphire-framework-backend",
- "sapphire-framework-bridge-api 5.0.0",
- "sapphire-framework-ipc 0.31.0",
+ "sapphire-framework-bridge-api",
+ "sapphire-framework-ipc",
  "sapphire-framework-keys",
  "sapphire-framework-mcp",
  "sapphire-framework-net",
@@ -6661,7 +6617,7 @@ dependencies = [
  "sapphire-framework-settings",
  "sapphire-framework-sync",
  "sapphire-framework-update",
- "sapphire-framework-workspace 0.31.0",
+ "sapphire-framework-workspace",
  "semver",
  "serde",
  "serde_json",
@@ -6680,7 +6636,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b43dded31ceca87af013c2aaafdb4bad7684361c282ac9d6fff08bffd6bdd4d5"
 dependencies = [
  "grain-id",
- "sapphire-framework-bridge-api 5.0.0",
+ "sapphire-framework-bridge-api",
  "serde",
 ]
 
@@ -6705,7 +6661,7 @@ version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fe4adeccd98681117a8b4b73497091e00d3741303d913c03e4598ba8cd63bbda"
 dependencies = [
- "sapphire-framework-bridge-api 5.0.0",
+ "sapphire-framework-bridge-api",
  "serde",
  "thiserror 2.0.21",
  "toml",
@@ -6732,17 +6688,6 @@ dependencies = [
 
 [[package]]
 name = "sapphire-framework-track"
-version = "0.30.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "33c9064793377450c09cdea8ff76d896c90f87cab36989e30321d646e41e95cb"
-dependencies = [
- "redb",
- "thiserror 2.0.21",
- "walkdir",
-]
-
-[[package]]
-name = "sapphire-framework-track"
 version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d3f90caca988348e26008223da1c63fe450fe1a8447c07fe9d8fde6f2cb8a7ca"
@@ -6763,35 +6708,6 @@ dependencies = [
 
 [[package]]
 name = "sapphire-framework-workspace"
-version = "0.30.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "059c8e0e96b386baf4b35ad0f17da8a118f57e691f229a652c297b96fe6cc8ba"
-dependencies = [
- "async-trait",
- "clap",
- "corundum-framework-platform",
- "half",
- "indexmap",
- "md-5",
- "sapphire-framework-bridge-api 4.0.0",
- "sapphire-framework-ipc 0.30.1",
- "sapphire-framework-retrieve 0.30.1",
- "sapphire-framework-track 0.30.1",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "toml",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "uuid",
- "walkdir",
-]
-
-[[package]]
-name = "sapphire-framework-workspace"
 version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc9260d9ff5c70df6c1798f8fc02e35f6c8266fa6768c707706adb8613dda13b"
@@ -6802,10 +6718,10 @@ dependencies = [
  "half",
  "indexmap",
  "md-5",
- "sapphire-framework-bridge-api 5.0.0",
- "sapphire-framework-ipc 0.31.0",
- "sapphire-framework-retrieve 0.31.0",
- "sapphire-framework-track 0.31.0",
+ "sapphire-framework-bridge-api",
+ "sapphire-framework-ipc",
+ "sapphire-framework-retrieve",
+ "sapphire-framework-track",
  "serde",
  "serde_json",
  "sha2",
@@ -6838,7 +6754,7 @@ dependencies = [
  "grain-id",
  "jiff",
  "sapphire-framework-frontmatter",
- "sapphire-framework-workspace 0.30.1",
+ "sapphire-framework-workspace",
  "serde",
  "tempfile",
  "thiserror 2.0.21",
