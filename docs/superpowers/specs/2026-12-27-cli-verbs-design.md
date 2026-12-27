@@ -149,12 +149,19 @@ in this spec.
 
 ## Open questions for Fumito
 
-- Is JSON-only output acceptable as the first cut, or should `activity
-  list` / `heatmap` get a human table before this ships? (The spec ships
-  JSON; tables would be additive.)
-- Should `stamp add` without `--at` default to now (as the MCP tool does),
-  or require an explicit timestamp on the CLI? The spec says: default to
-  now, same as MCP.
+Both answered by Saphina on 2026-12-27; the spec is unchanged by them.
+
+- **Is JSON-only output acceptable as the first cut?** Yes. These verbs are
+  the scripting surface, not the human surface — the desktop window already
+  owns the human view, and every verb here is a thin client of a method the
+  MCP server exposes. A table would be a second formatter to keep in step
+  with methods that can still change shape. Ship JSON; add tables only when
+  a concrete non-script consumer asks for one.
+- **Should `stamp add` without `--at` default to now?** Yes, default to now,
+  matching the MCP tool. Requiring an explicit timestamp on the CLI would
+  make the common case (recording something that just happened) pay a flag
+  for nothing, and would diverge from the MCP surface for no gain. The
+  `--at` flag stays for back-filling.
 
 ## Migration
 
